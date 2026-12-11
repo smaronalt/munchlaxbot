@@ -55,9 +55,22 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
     "https://tpvpoke.com",
     "https://doubleinfinitygaming.com",
     "https://couyoncollectibles.com",
+    "https://thegamecapital.com",
+    "https://holohorsegames.com",
+    "https://cashcardsunlimited.com",
+    "https://mypokemonshop.com",
+    "https://kasecollect.com",
+    "https://delightfultcg.com",
+    "https://pokejpn.com",
+    "https://wdcardshop.com",
+    "https://rocketrealmtcg.com",
+    "https://pokegalaxy.shop",
+    "https://jayspokehub.com",
+    "https://tcghobby.com",
+    "https://tradingcardworld.store",
 ]
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 65.0, "bundle": 45.0, "pack": 4.0, "box": 130.0}
+LIMITS = {"etb": 70.0, "bundle": 40.0, "pack": 4.0, "box": 150.0}
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
@@ -67,7 +80,7 @@ EXCLUDE = re.compile(
     r"|plush|figure|pin|sticker|poster|bag|lanyard|gift card|coupon|ticket"
     r"|pre-?order spot|league|private access|test)\b", re.I)
 EXCLUDE_LANG = re.compile(r"\b(" + LANGS + r")\b|\(j\)", re.I)
-MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}  # prices below this are almost certainly not the real product
+MINS = {"etb": 21.0, "bundle": 15.0, "pack": 1.5, "box": 45.0}  # prices below this are almost certainly not the real product
 POKE = re.compile(r"pok.{1,2}mon", re.I)
 KINDS = [(k, re.compile(p)) for k, p in (
     ("etb", r"elite trainer|\betb\b"),
