@@ -17,6 +17,14 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
     "https://artifactalley.shop",
     "https://spoilsandloot.com",
     "https://zulusgames.com",
+    "https://www.pokeninjapan.store",
+    "https://www.danireon.com",
+    "https://zardocards.com",
+    "https://www.cnagames.com",
+    "https://gamersgetawaykc.com",
+    "https://mystictcg.com",
+    "https://tcg-stadium.com",
+    "https://collectorstore.com",
 ]
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
 LIMITS = {"etb": 50.0, "bundle": 27.0, "pack": 4.5, "box": 130.0}
