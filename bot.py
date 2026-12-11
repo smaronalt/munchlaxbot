@@ -27,7 +27,7 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
     "https://collectorstore.com",
 ]
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 50.0, "bundle": 27.0, "pack": 4.5, "box": 130.0}
+LIMITS = {"etb": 64.0, "bundle": 27.0, "pack": 4.0, "box": 155.0}
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
