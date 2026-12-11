@@ -4,74 +4,35 @@ from pathlib import Path
 from urllib.parse import urlparse
 import requests
 
-SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /products.json
-    "https://www.smokeandmirrorshobby.com",
-    # "https://johtocollectibles.com",  # SSL handshake fails from GitHub runners
-    "https://lspbstore.com",
-    "https://vividimaginationcollectibles.com",
-    "https://www.luckypullscards.com",
-    "https://mytcgexchange.com",
-    "https://goodguytcg.myshopify.com",
-    "https://novabreak.com",
-    "https://keeebs.com",
-    "https://artifactalley.shop",
-    "https://spoilsandloot.com",
-    "https://zulusgames.com",
-    "https://www.pokeninjapan.store",
-    "https://www.danireon.com",
-    "https://zardocards.com",
-    "https://www.cnagames.com",
-    "https://gamersgetawaykc.com",
-    "https://mystictcg.com",
-    "https://tcg-stadium.com",
-    "https://collectorstore.com",
-    "https://gregsgameshop.com",
-    "https://pokeunlimited.com",
-    "https://collectorsrow.cards",
-    "https://grandadscards.shop",
-    "https://monketic.com",
-    "https://dotscardshop.com",
-    "https://collectablegamingllc.com",
-    "https://onestoptcg.com",
-    "https://sakurascardshop.com",
-    "https://poke-collect.com",
-    "https://moxiecardshop.com",
-    "https://phantomich.com",
-    "https://bleeckertrading.com",
-    "https://pokemonplug.com",
-    "https://cravecollect.com",
-    "https://nebulatcg.com",
-    "https://blackwolfcollectibles.com",
-    "https://common-lands.com",
-    "https://japantradingcardstore.com",
-    "https://thecardiacs.com",
-    "https://allpoketcg.com",
-    "https://thetrainercourt.com",
-    "https://krystalkollectz.com",
-    "https://xd3rcollectibles.com",
-    "https://vrarestore.com",
-    "https://stompinggroundstcg.com",
-    "https://763collectibles.com",
-    "https://tpvpoke.com",
-    "https://doubleinfinitygaming.com",
-    "https://couyoncollectibles.com",
-    "https://thegamecapital.com",
-    "https://holohorsegames.com",
-    "https://cashcardsunlimited.com",
-    "https://mypokemonshop.com",
-    "https://kasecollect.com",
-    "https://delightfultcg.com",
-    "https://pokejpn.com",
-    "https://wdcardshop.com",
-    "https://rocketrealmtcg.com",
-    "https://pokegalaxy.shop",
-    "https://jayspokehub.com",
-    "https://tcghobby.com",
-    "https://tradingcardworld.store",
-]
+STORES_FILE = Path(__file__).with_name("stores.txt")
+
+
+def load_stores():
+    try:
+        lines = STORES_FILE.read_text().splitlines()
+    except Exception as e:
+        print(f"could not read {STORES_FILE.name}: {e}")
+        return []
+    stores, keys = [], set()
+    for line in lines:
+        u = line.split("#", 1)[0].strip()
+        if not u:
+            continue
+        if not u.startswith("http"):
+            u = "https://" + u
+        u = re.sub(r"/products\.json.*$", "", u).rstrip("/")
+        p = urlparse(u)
+        key = p.netloc.lower().removeprefix("www.") + p.path.lower()
+        if key not in keys:
+            keys.add(key)
+            stores.append(u)
+    return stores
+
+
+SHOPIFY_STORES = load_stores()  # edit stores.txt to add or remove stores
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 70.0, "bundle": 40.0, "pack": 4.0, "box": 150.0}
-RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
+LIMITS = {"etb": 65.0, "bundle": 40.0, "pack": 4.0, "box": 150.0}
+RESALE = {**LIMITS, "etb": 43.5}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
 EXCLUDE = re.compile(
@@ -80,7 +41,7 @@ EXCLUDE = re.compile(
     r"|plush|figure|pin|sticker|poster|bag|lanyard|gift card|coupon|ticket"
     r"|pre-?order spot|league|private access|test)\b", re.I)
 EXCLUDE_LANG = re.compile(r"\b(" + LANGS + r")\b|\(j\)", re.I)
-MINS = {"etb": 21.0, "bundle": 15.0, "pack": 1.5, "box": 45.0}  # prices below this are almost certainly not the real product
+MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}  # prices below this are almost certainly not the real product
 POKE = re.compile(r"pok.{1,2}mon", re.I)
 KINDS = [(k, re.compile(p)) for k, p in (
     ("etb", r"elite trainer|\betb\b"),
