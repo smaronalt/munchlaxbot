@@ -6,19 +6,15 @@ import requests
 
 SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /products.json
     "https://www.smokeandmirrorshobby.com",
-    "https://johtocollectibles.com",
+    # "https://johtocollectibles.com",  # SSL handshake fails from GitHub runners
     "https://lspbstore.com",
-    "https://pkmn.world",
-    "https://www.cdtcgshop.com",
     "https://vividimaginationcollectibles.com",
     "https://www.luckypullscards.com",
-    "https://prestigiousgames.com",
     "https://mytcgexchange.com",
     "https://goodguytcg.myshopify.com",
     "https://novabreak.com",
     "https://keeebs.com",
     "https://artifactalley.shop",
-    "https://fantasytcg.com",
     "https://spoilsandloot.com",
     "https://zulusgames.com",
 ]
