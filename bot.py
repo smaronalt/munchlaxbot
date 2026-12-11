@@ -1,4 +1,4 @@
-import json, os, re, time
+import json, os, random, re, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
@@ -32,7 +32,7 @@ def load_stores():
 SHOPIFY_STORES = load_stores()  # edit stores.txt to add or remove stores
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
 LIMITS = {"etb": 65.0, "bundle": 40.0, "pack": 4.0, "box": 150.0}
-RESALE = {**LIMITS, "etb": 43.5}  # eBay: item + shipping
+RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
 EXCLUDE = re.compile(
@@ -50,7 +50,8 @@ KINDS = [(k, re.compile(p)) for k, p in (
     ("pack", r"\bbooster\b|\bpacks?\b"),
 )]
 UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
-SHOP_UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
+SHOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+SHOP_HEADERS = {"User-Agent": SHOP_UA, "Accept": "application/json,text/plain,*/*", "Accept-Language": "en-US,en;q=0.9"}
 SEEN_FILE = Path(__file__).with_name("seen.json")
 SEEN_TTL_HOURS = 24  # alerted items are forgotten after this long, so still-in-stock deals alert again
 
@@ -90,16 +91,30 @@ def add(key, title, src, price, url, color):
 
 
 def fetch_shop(base):
-    try:
-        return base, jget(base.rstrip("/") + "/products.json", params={"limit": 250}, headers={"User-Agent": SHOP_UA})
-    except Exception as e:
-        print(f"shop {base} failed: {e}")
-        return base, None
+    url = base.rstrip("/") + "/products.json"
+    time.sleep(random.uniform(0, 1.5))  # spread requests out a little
+    for attempt in range(2):
+        try:
+            r = S.get(url, params={"limit": 250}, headers=SHOP_HEADERS, timeout=20)
+            if r.status_code in (403, 429, 503) and attempt == 0:
+                time.sleep(3 + random.random() * 2)  # one retry for blocks / rate limits
+                continue
+            r.raise_for_status()
+            return base, r.json()
+        except Exception as e:
+            if attempt == 1 or isinstance(e, requests.HTTPError) or not isinstance(e, requests.RequestException):
+                print(f"shop {base} failed: {e}")
+                break
+    return base, None
 
 
 def shops():
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(4) as ex:
         results = list(ex.map(fetch_shop, SHOPIFY_STORES))
+    good = sum(1 for _, d in results if d)
+    print(f"shops: {good}/{len(results)} reachable")
+    if SHOPIFY_STORES and not good:
+        print("WARNING: every store failed - the stores may be blocking this server (or stores.txt is missing)")
     for base, d in results:
         if not d:
             continue
