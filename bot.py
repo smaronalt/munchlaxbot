@@ -43,6 +43,7 @@ KINDS = [(k, re.compile(p)) for k, p in (
 UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SHOP_UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SEEN_FILE = Path(__file__).with_name("seen.json")
+SEEN_TTL_HOURS = 24  # alerted items are forgotten after this long, so still-in-stock deals alert again
 
 S = requests.Session()
 S.headers["User-Agent"] = UA
@@ -186,8 +187,12 @@ def send(hook, embeds):
 
 
 def main():
+    now = time.time()
     try:
-        seen.update(dict.fromkeys(json.loads(SEEN_FILE.read_text())))
+        data = json.loads(SEEN_FILE.read_text())
+        if isinstance(data, list):  # old format: plain list of keys
+            data = {k: now for k in data}
+        seen.update({k: t for k, t in data.items() if now - t < SEEN_TTL_HOURS * 3600})
     except Exception:
         pass
     for fn in (shops, ebay, bestbuy):
@@ -204,8 +209,9 @@ def main():
             time.sleep(1)
         chunk = items[i:i + 10]
         if hook and send(hook, [e for _, e in chunk]):
-            seen.update(dict.fromkeys(k for k, _ in chunk))
-    SEEN_FILE.write_text(json.dumps(list(seen)[-500:], indent=1))
+            seen.update({k: time.time() for k, _ in chunk})
+    newest = dict(sorted(seen.items(), key=lambda kv: kv[1])[-1000:])
+    SEEN_FILE.write_text(json.dumps(newest, indent=1))
     print(f"alerts queued: {len(items)}")
 
 
