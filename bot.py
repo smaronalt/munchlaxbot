@@ -32,9 +32,32 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
     "https://monketic.com",
     "https://dotscardshop.com",
     "https://collectablegamingllc.com",
+    "https://onestoptcg.com",
+    "https://sakurascardshop.com",
+    "https://poke-collect.com",
+    "https://moxiecardshop.com",
+    "https://phantomich.com",
+    "https://bleeckertrading.com",
+    "https://pokemonplug.com",
+    "https://cravecollect.com",
+    "https://nebulatcg.com",
+    "https://blackwolfcollectibles.com",
+    "https://common-lands.com",
+    "https://japantradingcardstore.com",
+    "https://thecardiacs.com",
+    "https://allpoketcg.com",
+    "https://thetrainercourt.com",
+    "https://krystalkollectz.com",
+    "https://xd3rcollectibles.com",
+    "https://vrarestore.com",
+    "https://stompinggroundstcg.com",
+    "https://763collectibles.com",
+    "https://tpvpoke.com",
+    "https://doubleinfinitygaming.com",
+    "https://couyoncollectibles.com",
 ]
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 65.0, "bundle": 42.0, "pack": 3.5, "box": 130.0}
+LIMITS = {"etb": 65.0, "bundle": 45.0, "pack": 4.0, "box": 130.0}
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
