@@ -33,9 +33,7 @@ KINDS = [(k, re.compile(p)) for k, p in (
     ("box", r"booster box|booster display|display box"),
     ("pack", r"\bbooster\b|\bpacks?\b"),
 )]
-RETAILERS = {"target.com": "Target", "bestbuy.com": "Best Buy", "walmart.com": "Walmart",
-             "gamestop.com": "GameStop", "macys.com": "Macy's", "pokemoncenter.com": "Pokémon Center"}
-UA = "python:pkmn-deal-bot:v1.0 (by /u/pkmn_deal_bot)"
+UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SHOP_UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SEEN_FILE = Path(__file__).with_name("seen.json")
 
@@ -49,12 +47,12 @@ def kind(title):
     return next((k for k, p in KINDS if p.search(t)), None)
 
 
-def ok(title, price, resale=False, loose=False):
+def ok(title, price, resale=False):
     if EXCLUDE.search(title):
         return False
     k = kind(title)
     if k is None or price is None:
-        return loose
+        return False
     return price <= (RESALE if resale else LIMITS)[k]
 
 
@@ -72,52 +70,6 @@ def add(key, title, src, price, url, color):
         {"name": "Price", "value": price, "inline": True},
         {"name": "Link", "value": url[:1024]},
     ]}
-
-
-def reddit():
-    cid, sec = os.getenv("REDDIT_CLIENT_ID", "").strip(), os.getenv("REDDIT_CLIENT_SECRET", "").strip()
-    sub = {"subreddit": "PKMNTCGDeals", "sort": "desc"}
-
-    def official():  # needs approved Reddit OAuth creds (optional)
-        r = S.post("https://www.reddit.com/api/v1/access_token", auth=(cid, sec), timeout=20,
-                   data={"grant_type": "client_credentials"})
-        r.raise_for_status()
-        d = jget("https://oauth.reddit.com/r/PKMNTCGDeals/new?limit=25&raw_json=1",
-                 headers={"Authorization": "bearer " + r.json()["access_token"]})
-        return [c["data"] for c in d["data"]["children"]]
-
-    def arctic():  # community-run Reddit archive
-        return jget("https://arctic-shift.photon-reddit.com/api/posts/search", params={**sub, "limit": 25})["data"]
-
-    def pullpush():  # community-run Reddit archive
-        return jget("https://api.pullpush.io/reddit/search/submission/",
-                    params={**sub, "size": 25, "sort_type": "created_utc"})["data"]
-
-    for src in ([official] if cid and sec else []) + [arctic, pullpush]:
-        try:
-            posts = src()
-            if posts:
-                break
-        except Exception as e:
-            print(f"reddit {src.__name__} failed: {e}")
-    else:
-        return
-    print(f"reddit via {src.__name__}: {len(posts)} posts")
-    for p in posts:
-        t = p.get("title", "")
-        flair = (p.get("link_flair_text") or "").lower()
-        prices = [float(x.replace(",", "")) for x in re.findall(r"\$\s?(\d[\d,]*(?:\.\d\d)?)", t)]
-        price = min(prices) if prices else None
-        age = time.time() - float(p.get("created_utc") or time.time())
-        if p.get("stickied") or age > 86400 or re.search(r"expired|sold out|\boos\b", flair) or not ok(t, price, loose=True):
-            continue
-        link = p.get("url_overridden_by_dest") or p.get("url") or ""
-        if not link.startswith("http"):
-            link = "https://www.reddit.com" + p.get("permalink", "/comments/" + p["id"])
-        host = urlparse(link).netloc.lower()
-        store = next((v for k, v in RETAILERS.items() if k in host), host.removeprefix("www."))
-        add("reddit:" + p["id"], t, f"r/PKMNTCGDeals · {store}",
-            f"${price:.2f}" if price is not None else "See post", link, 0xFF4500)
 
 
 def fetch_shop(base):
@@ -231,7 +183,7 @@ def main():
         seen.update(dict.fromkeys(json.loads(SEEN_FILE.read_text())))
     except Exception:
         pass
-    for fn in (reddit, shops, ebay, bestbuy):
+    for fn in (shops, ebay, bestbuy):
         try:
             fn()
         except Exception as e:
