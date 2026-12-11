@@ -15,8 +15,7 @@ for base in bot.SHOPIFY_STORES:
     except Exception as e:
         print(f"FAIL {base} | HTTP {code} | {type(e).__name__}")
 
-print("== Reddit archives + Best Buy")
-bot.reddit()
+print("== Best Buy")
 bot.bestbuy()
 for k, v in bot.found.items():
     print(k, "|", v["title"][:60], "|", v["fields"][1]["value"])
