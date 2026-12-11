@@ -25,7 +25,14 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
 LIMITS = {"etb": 50.0, "bundle": 27.0, "pack": 4.5, "box": 130.0}
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
-EXCLUDE = re.compile(r"\b(empty|box only|no packs|codes?|sleeves|dice|resealed|damaged|japanese|korean|chinese|proxy|custom)\b", re.I)
+EXCLUDE = re.compile(
+    r"\b(empty|box only|no packs|codes?|sleeves?|dice|resealed|damaged|proxy|custom"
+    r"|japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
+    r"|acrylic|holder|case|magnetic|stand|protector|binder|playmat|mat|toploader|top loader|storage"
+    r"|plush|figure|pin|sticker|poster|bag|lanyard|gift card|coupon|ticket"
+    r"|pre-?order spot|league|private access|test)\b|\(j\)",
+    re.I)
+MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}  # prices below this are almost certainly not the real product
 POKE = re.compile(r"pok.{1,2}mon", re.I)
 KINDS = [(k, re.compile(p)) for k, p in (
     ("etb", r"elite trainer|\betb\b"),
@@ -53,7 +60,7 @@ def ok(title, price, resale=False):
     k = kind(title)
     if k is None or price is None:
         return False
-    return price <= (RESALE if resale else LIMITS)[k]
+    return MINS[k] <= price <= (RESALE if resale else LIMITS)[k]
 
 
 def jget(url, **kw):
