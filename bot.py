@@ -24,7 +24,7 @@ SHOPIFY_STORES = [  # store root or /collections/<handle> URL; must serve /produ
 ]
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
 LIMITS = {"etb": 50.0, "bundle": 27.0, "pack": 4.5, "box": 130.0}
-RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
+RESALE = {**LIMITS, "etb": 38.0}
 EXCLUDE = re.compile(
     r"\b(empty|box only|no packs|codes?|sleeves?|dice|resealed|damaged|proxy|custom"
     r"|japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
@@ -32,7 +32,7 @@ EXCLUDE = re.compile(
     r"|plush|figure|pin|sticker|poster|bag|lanyard|gift card|coupon|ticket"
     r"|pre-?order spot|league|private access|test)\b|\(j\)",
     re.I)
-MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}  # prices below this are almost certainly not the real product
+MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}
 POKE = re.compile(r"pok.{1,2}mon", re.I)
 KINDS = [(k, re.compile(p)) for k, p in (
     ("etb", r"elite trainer|\betb\b"),
@@ -43,7 +43,7 @@ KINDS = [(k, re.compile(p)) for k, p in (
 UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SHOP_UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SEEN_FILE = Path(__file__).with_name("seen.json")
-SEEN_TTL_HOURS = 24  # alerted items are forgotten after this long, so still-in-stock deals alert again
+SEEN_TTL_HOURS = 48
 
 S = requests.Session()
 S.headers["User-Agent"] = UA
@@ -95,7 +95,7 @@ def shops():
         if not d:
             continue
         try:
-            base = base.rstrip("/")  # store root or a /collections/<handle> URL
+            base = base.rstrip("/")
             u = urlparse(base)
             root, host = f"{u.scheme}://{u.netloc}", u.netloc.removeprefix("www.")
             for p in d.get("products", []):
@@ -105,7 +105,7 @@ def shops():
                 for v in p.get("variants", []):
                     key = f"shop:{host}:{v['id']}"
                     if not v.get("available"):
-                        seen.pop(key, None)  # re-alert on next restock
+                        seen.pop(key, None)
                         continue
                     t = p["title"] + ("" if v.get("title") in (None, "Default Title") else " - " + v["title"])
                     price = float(v["price"])
@@ -158,7 +158,7 @@ def bestbuy():
             for p in d.get("products", []):
                 k = f"bb:{p['sku']}"
                 if not p.get("onlineAvailability"):
-                    seen.pop(k, None)  # re-alert on next restock
+                    seen.pop(k, None)
                 elif POKE.search(p["name"]) and ok(p["name"], p["salePrice"]):
                     add(k, p["name"], "Best Buy", f"${p['salePrice']:.2f}", p["url"], 0xFFE000)
         except Exception as e:
@@ -190,7 +190,7 @@ def main():
     now = time.time()
     try:
         data = json.loads(SEEN_FILE.read_text())
-        if isinstance(data, list):  # old format: plain list of keys
+        if isinstance(data, list):
             data = {k: now for k in data}
         seen.update({k: t for k, t in data.items() if now - t < SEEN_TTL_HOURS * 3600})
     except Exception:
