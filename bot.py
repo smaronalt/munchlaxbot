@@ -31,7 +31,7 @@ def load_stores():
 
 SHOPIFY_STORES = load_stores()  # edit stores.txt to add or remove stores
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 65.0, "bundle": 40.0, "pack": 4.0, "box": 150.0}
+LIMITS = {"etb": 65.0, "bundle": 40.0, "pack": 4.0, "box": 185.0}
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
