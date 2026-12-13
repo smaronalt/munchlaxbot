@@ -31,6 +31,7 @@ jobs:
         run: python bot.py
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_WEBHOOK_URL_ENGLISH: ${{ secrets.DISCORD_WEBHOOK_URL_ENGLISH }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
