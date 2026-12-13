@@ -101,5 +101,18 @@ https://quicktcg.com
 https://pokecardhouse.com
 https://tcg-korea.com  !foreign
 https://pokioh.shop
-
-# https://johtocollectibles.com  # SSL handshake fails from GitHub runners
+https://thecollectionrealm.com
+https://fireleaftcg.com
+https://pokenerds.co
+https://thetcgcollect.com
+https://cosmicgames.com
+https://gamersgauntlet.net
+https://midwestpoke.com
+https://tcglegit.com
+https://tcgripfactory.com
+https://bangforyourbucktcg.com
+https://fugitivetoys.com
+https://popntoyz.com
+https://pokeorder.com
+https://tradeshop.com
+https://johtocollectibles.com
