@@ -9,7 +9,7 @@ https://keeebs.com
 https://artifactalley.shop
 https://spoilsandloot.com
 https://zulusgames.com
-https://www.pokeninjapan.store
+https://www.pokeninjapan.store  !foreign
 https://www.danireon.com
 https://zardocards.com
 https://www.cnagames.com
@@ -35,7 +35,7 @@ https://cravecollect.com
 https://nebulatcg.com
 https://blackwolfcollectibles.com
 https://common-lands.com
-https://japantradingcardstore.com
+https://japantradingcardstore.com  !foreign
 https://thecardiacs.com
 https://allpoketcg.com
 https://thetrainercourt.com
@@ -53,7 +53,7 @@ https://cashcardsunlimited.com
 https://mypokemonshop.com
 https://kasecollect.com
 https://delightfultcg.com
-https://pokejpn.com
+https://pokejpn.com  !foreign
 https://wdcardshop.com
 https://rocketrealmtcg.com
 https://pokegalaxy.shop
@@ -68,8 +68,8 @@ https://spankyscardshop.com
 https://oakspokebox.com
 https://johnstotalentertainment.com
 https://calipokehouse.com
-https://shop.kamecolle.com
-https://japanesetcgshop.com
+https://shop.kamecolle.com  !foreign
+https://japanesetcgshop.com  !foreign
 https://magicdragonusa.com
 https://jaystoysandgames.com
 https://carddogtcg.com
@@ -99,6 +99,7 @@ https://pkmncolosseum.com
 https://loosepacks.com
 https://quicktcg.com
 https://pokecardhouse.com
-https://tcg-korea.com
+https://tcg-korea.com  !foreign
 https://pokioh.shop
-https://johtocollectibles.com
+
+# https://johtocollectibles.com  # SSL handshake fails from GitHub runners
