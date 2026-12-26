@@ -37,33 +37,52 @@ def load_stores():
 
 SHOPIFY_STORES = load_stores()  # edit stores.txt to add or remove stores
 EBAY_QUERIES = ["pokemon elite trainer box", "pokemon booster"]
-LIMITS = {"etb": 67.5, "bundle": 44.0, "pack": 4.0, "box": 190.0}
+LIMITS = {"etb": 67.5, "pc_etb": 80.0, "bundle": 44.0, "pack": 4.0, "box": 190.0,
+          "collection": 80.0, "checklane": 7.0, "blister3": 17.0, "tin": 30.0, "minitin": 12.0}
+# NOTE: pc_etb, collection, checklane, blister3, tin and minitin limits are starting guesses - edit to taste
 RESALE = {**LIMITS, "etb": 38.0}  # eBay: item + shipping
 ALLOW_FOREIGN = True  # False = skip Japanese/Korean/Chinese/Indonesian/etc. listings
 LANGS = r"japanese|korean|chinese|indonesian|thai|german|french|italian|spanish|portuguese|russian"
 EXCLUDE = re.compile(
     r"\b(empty|box only|no packs|codes?|sleeves?|dice|resealed|damaged|proxy|custom"
-    r"|acrylic|holder|case|magnetic|stand|protector|binder|playmat|mat|toploader|top loader|storage"
-    r"|plush|figure|pin|sticker|poster|bag|lanyard|gift card|coupon|ticket"
+    r"|acrylic|holder|case|magnetic|stand|protector|playmat|mat|toploader|top loader|storage"
+    r"|plush|sticker|bag|lanyard|gift card|coupon|ticket"
     r"|pre-?order spot|league|private access|test)\b", re.I)
+SOFT_EXCLUDE = re.compile(r"\b(figure|pins?|poster|binder)\b", re.I)  # allowed only in "collection" products
 EXCLUDE_LANG = re.compile(r"\b(" + LANGS + r")\b|\(j\)", re.I)
-MINS = {"etb": 25.0, "bundle": 15.0, "pack": 2.0, "box": 60.0}  # prices below this are almost certainly not the real product
+MINS = {"etb": 25.0, "pc_etb": 40.0, "bundle": 15.0, "pack": 2.0, "box": 60.0,
+        "collection": 15.0, "checklane": 3.0, "blister3": 8.0, "tin": 12.0, "minitin": 5.0}  # prices below this are almost certainly not the real product
 POKE = re.compile(r"pok.{1,2}mon", re.I)
-KINDS = [(k, re.compile(p)) for k, p in (
-    ("etb", r"elite trainer|\betb\b"),
+_PC = r"pok.{1,2}mon center|center exclusive|\bpc exclusive"
+_ETB = r"elite trainer|\betb\b"
+KINDS = [(k, re.compile(p)) for k, p in (  # order matters: first match wins
+    ("pc_etb", rf"(?:{_PC}).*(?:{_ETB})|(?:{_ETB}).*(?:{_PC})"),
+    ("etb", _ETB),
+    ("minitin", r"mini[\s-]?tins?"),
+    ("tin", r"\btins?\b"),
+    ("blister3", r"(?:\b3|three)[\s-]?(?:pack|pk)s?\b.{0,20}blister|blister.{0,20}(?:\b3|three)[\s-]?(?:pack|pk)s?\b|\b3pk\b"),
+    ("checklane", r"check[\s-]?lane|blister"),
     ("bundle", r"booster bundle"),
     ("box", r"booster box|booster display|display box"),
+    ("collection", r"collection"),
     ("pack", r"\bbooster\b|\bpacks?\b"),
 )]
+LABELS = {"etb": "Elite Trainer Box", "pc_etb": "Pokémon Center ETB", "bundle": "Booster Bundle", "pack": "Booster Pack",
+          "box": "Booster Box", "collection": "Collection Box", "checklane": "Checklane Blister",
+          "blister3": "3-Pack Blister", "tin": "Tin", "minitin": "Mini Tin"}
+HOOK_ENV = {k: "DISCORD_WEBHOOK_URL_" + k.upper() for k in LABELS}  # e.g. DISCORD_WEBHOOK_URL_PC_ETB
 UA = "Mozilla/5.0 (compatible; PKMNDealBot/1.0)"
 SHOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 SHOP_HEADERS = {"User-Agent": SHOP_UA, "Accept": "application/json,text/plain,*/*", "Accept-Language": "en-US,en;q=0.9"}
 SEEN_FILE = Path(__file__).with_name("seen.json")
 SEEN_TTL_HOURS = 72  # alerted items are forgotten after this long, so still-in-stock deals alert again
 
+START = time.time()
+MAX_FETCH_SECONDS = 480  # stop starting new store fetches after this, so the run can still save seen.json
+
 S = requests.Session()
 S.headers["User-Agent"] = UA
-seen, found, english = {}, {}, set()
+seen, found, english, kinds = {}, {}, set(), {}
 
 
 def kind(title):
@@ -71,11 +90,15 @@ def kind(title):
     return next((k for k, p in KINDS if p.search(t)), None)
 
 
+def excluded(title, k):
+    return bool(EXCLUDE.search(title) or (k != "collection" and SOFT_EXCLUDE.search(title)))
+
+
 def ok(title, price, resale=False):
-    if EXCLUDE.search(title) or (not ALLOW_FOREIGN and EXCLUDE_LANG.search(title)):
-        return False
     k = kind(title)
-    if k is None or price is None:
+    if k is None or price is None or excluded(title, k):
+        return False
+    if not ALLOW_FOREIGN and EXCLUDE_LANG.search(title):
         return False
     return MINS[k] <= price <= (RESALE if resale else LIMITS)[k]
 
@@ -89,6 +112,7 @@ def jget(url, **kw):
 def forget(key):  # item went out of stock: let it alert again on restock
     seen.pop(key, None)
     seen.pop("en:" + key, None)
+    seen.pop("k:" + key, None)
 
 
 def add(key, title, src, price, url, color, is_english=True):
@@ -96,15 +120,20 @@ def add(key, title, src, price, url, color, is_english=True):
         return
     if is_english:
         english.add(key)
+    kinds[key] = kind(title)
     found[key] = {"title": title[:256], "url": url, "color": color, "fields": [
         {"name": "Store", "value": src[:1024], "inline": True},
         {"name": "Price", "value": price, "inline": True},
+        {"name": "Type", "value": LABELS.get(kinds[key], "?"), "inline": True},
         {"name": "Link", "value": url[:1024]},
     ]}
 
 
 def fetch_shop(base):
     url = base.rstrip("/") + "/products.json"
+    if time.time() - START > MAX_FETCH_SECONDS:
+        print(f"shop {base} skipped: out of time")
+        return base, None
     time.sleep(random.uniform(0, 1.5))  # spread requests out a little
     for attempt in range(2):
         try:
@@ -148,7 +177,7 @@ def shops():
                     t = p["title"] + ("" if v.get("title") in (None, "Default Title") else " - " + v["title"])
                     price = float(v["price"])
                     n_stock += 1
-                    n_kind += bool(kind(t)) and not EXCLUDE.search(t)
+                    n_kind += bool(kind(t)) and not excluded(t, kind(t))
                     if ok(t, price):
                         n_ok += 1
                         add(key, t, host, f"${price:.2f}", f"{root}/products/{p['handle']}?variant={v['id']}", 0x2ECC71,
@@ -229,16 +258,13 @@ def send(hook, embeds):
     return False
 
 
-def deliver(hook, items, prefix=""):
-    sent = 0
+def deliver(hook, items):  # items: [(seen_key, embed)]
     for i in range(0, len(items), 10):
         if i:
             time.sleep(1)
         chunk = items[i:i + 10]
         if send(hook, [e for _, e in chunk]):
-            seen.update({prefix + k: time.time() for k, _ in chunk})
-            sent += len(chunk)
-    return sent
+            seen.update({sk: time.time() for sk, _ in chunk})
 
 
 def main():
@@ -255,19 +281,29 @@ def main():
             fn()
         except Exception as e:
             print(f"{fn.__name__} failed: {e}")
-    hook = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
-    hook_en = os.getenv("DISCORD_WEBHOOK_URL_ENGLISH", "").strip()  # optional second channel
-    fresh = [(k, e) for k, e in found.items() if k not in seen]
-    fresh_en = [(k, e) for k, e in found.items() if k in english and "en:" + k not in seen] if hook_en else []
-    if fresh and not hook:
-        print("DISCORD_WEBHOOK_URL missing")
-    if hook:
-        deliver(hook, fresh)
-    if hook_en:
-        deliver(hook_en, fresh_en, "en:")
+    hook = os.getenv("DISCORD_WEBHOOK_URL", "").strip()  # default channel
+    hook_en = os.getenv("DISCORD_WEBHOOK_URL_ENGLISH", "").strip()  # optional English-only channel
+    routes, counts, missing = {}, {}, 0
+    for k, e in found.items():
+        kh = os.getenv(HOOK_ENV[kinds[k]], "").strip()  # optional channel for this kind of product
+        dest, sk = (kh, "k:" + k) if kh else (hook, k)
+        if sk in seen:
+            continue
+        if not dest:
+            missing += 1
+            continue
+        routes.setdefault(dest, []).append((sk, e))
+        counts[kinds[k] if kh else "main"] = counts.get(kinds[k] if kh else "main", 0) + 1
+    if missing:
+        print(f"DISCORD_WEBHOOK_URL missing ({missing} alerts have nowhere to go)")
+    for dest, items in routes.items():
+        deliver(dest, items)
+    fresh_en = [("en:" + k, e) for k, e in found.items() if k in english and "en:" + k not in seen] if hook_en else []
+    if fresh_en:
+        deliver(hook_en, fresh_en)
     newest = dict(sorted(seen.items(), key=lambda kv: kv[1])[-2000:])
     SEEN_FILE.write_text(json.dumps(newest, indent=1))
-    print(f"alerts queued: {len(fresh)} main, {len(fresh_en)} english")
+    print(f"alerts queued: {counts or 0} | english: {len(fresh_en)}")
 
 
 if __name__ == "__main__":
