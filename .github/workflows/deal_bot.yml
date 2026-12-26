@@ -15,7 +15,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,16 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_WEBHOOK_URL_ENGLISH: ${{ secrets.DISCORD_WEBHOOK_URL_ENGLISH }}
+          DISCORD_WEBHOOK_URL_ETB: ${{ secrets.DISCORD_WEBHOOK_URL_ETB }}
+          DISCORD_WEBHOOK_URL_PC_ETB: ${{ secrets.DISCORD_WEBHOOK_URL_PC_ETB }}
+          DISCORD_WEBHOOK_URL_BUNDLE: ${{ secrets.DISCORD_WEBHOOK_URL_BUNDLE }}
+          DISCORD_WEBHOOK_URL_PACK: ${{ secrets.DISCORD_WEBHOOK_URL_PACK }}
+          DISCORD_WEBHOOK_URL_BOX: ${{ secrets.DISCORD_WEBHOOK_URL_BOX }}
+          DISCORD_WEBHOOK_URL_COLLECTION: ${{ secrets.DISCORD_WEBHOOK_URL_COLLECTION }}
+          DISCORD_WEBHOOK_URL_CHECKLANE: ${{ secrets.DISCORD_WEBHOOK_URL_CHECKLANE }}
+          DISCORD_WEBHOOK_URL_BLISTER3: ${{ secrets.DISCORD_WEBHOOK_URL_BLISTER3 }}
+          DISCORD_WEBHOOK_URL_TIN: ${{ secrets.DISCORD_WEBHOOK_URL_TIN }}
+          DISCORD_WEBHOOK_URL_MINITIN: ${{ secrets.DISCORD_WEBHOOK_URL_MINITIN }}
           EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
           EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
           BESTBUY_API_KEY: ${{ secrets.BESTBUY_API_KEY }}
